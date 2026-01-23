@@ -16,7 +16,7 @@
 # 4. Try breaking a test - see the PR get blocked!
 # ============================================
 
-name: 02 - PR Gatekeeper
+name: PR Gatekeeper
 
 on:
   pull_request:
