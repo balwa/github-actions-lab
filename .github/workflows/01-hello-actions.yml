@@ -32,6 +32,9 @@ jobs:
       # Step 1: Print a greeting
       - name: Say Hello
         run: echo "👋 Hello GitHub Actions!"
+        
+      - name: Print env variables
+        run: printenv
       
       # Step 2: Print useful information
       - name: Show Context Info
