@@ -1,0 +1,134 @@
+# ============================================
+# WORKFLOW 4: Manual Deploy Button
+# ============================================
+# 📚 TEACHING OBJECTIVE: workflow_dispatch with inputs
+#
+# This workflow demonstrates:
+# - workflow_dispatch trigger (manual button)
+# - Input parameters (choice, boolean, string)
+# - Conditional logic based on inputs
+# - Simulated deployment workflow
+#
+# 🎯 STUDENT EXERCISE:
+# 1. Go to Actions tab → select this workflow
+# 2. Click "Run workflow" button
+# 3. Choose environment and options
+# 4. Watch the deployment simulation!
+# ============================================
+
+name: 04 - Manual Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+        default: 'staging'
+      
+      skip_tests:
+        description: 'Skip tests before deploy?'
+        required: false
+        type: boolean
+        default: false
+      
+      version_tag:
+        description: 'Version tag (e.g., v1.0.0)'
+        required: false
+        type: string
+        default: 'latest'
+
+jobs:
+  confirm:
+    name: 🔐 Confirm Deployment
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Display deployment info
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║       📦 DEPLOYMENT REQUESTED            ║"
+          echo "╠══════════════════════════════════════════╣"
+          echo "║ Environment: ${{ inputs.environment }}"
+          echo "║ Version: ${{ inputs.version_tag }}"
+          echo "║ Skip Tests: ${{ inputs.skip_tests }}"
+          echo "║ Triggered by: ${{ github.actor }}"
+          echo "╚══════════════════════════════════════════╝"
+
+  test:
+    name: 🧪 Pre-deploy Tests
+    runs-on: ubuntu-latest
+    needs: confirm
+    # Conditional: Skip if skip_tests is true
+    if: ${{ inputs.skip_tests == false }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Run quick tests
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+          echo "✅ All tests passed!"
+
+  deploy:
+    name: 🚀 Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    needs: [confirm, test]
+    # Run even if test was skipped
+    if: ${{ always() && needs.confirm.result == 'success' }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Simulate deployment
+        run: |
+          echo "🚀 Starting deployment to ${{ inputs.environment }}..."
+          echo ""
+          
+          # Simulate deployment steps
+          echo "Step 1/4: Building application..."
+          sleep 2
+          echo "✅ Build complete"
+          echo ""
+          
+          echo "Step 2/4: Running database migrations..."
+          sleep 1
+          echo "✅ Migrations complete"
+          echo ""
+          
+          echo "Step 3/4: Deploying to ${{ inputs.environment }} servers..."
+          sleep 2
+          echo "✅ Files deployed"
+          echo ""
+          
+          echo "Step 4/4: Health check..."
+          sleep 1
+          echo "✅ Application is healthy"
+          echo ""
+          
+          echo "╔══════════════════════════════════════════╗"
+          echo "║     🎉 DEPLOYMENT SUCCESSFUL!            ║"
+          echo "╠══════════════════════════════════════════╣"
+          echo "║ Environment: ${{ inputs.environment }}"
+          echo "║ Version: ${{ inputs.version_tag }}"
+          echo "║ Time: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          echo "╚══════════════════════════════════════════╝"
+      
+      - name: Post-deploy notification
+        if: ${{ inputs.environment == 'production' }}
+        run: |
+          echo "⚠️ PRODUCTION DEPLOYMENT COMPLETE"
+          echo "📧 Notifications would be sent to the team here..."

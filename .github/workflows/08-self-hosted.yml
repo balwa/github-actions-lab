@@ -1,0 +1,144 @@
+# ============================================
+# WORKFLOW 8: Self-Hosted Runner Showcase
+# ============================================
+# 📚 TEACHING OBJECTIVE: Self-hosted runners
+#
+# This workflow demonstrates:
+# - What self-hosted runners are
+# - When and why to use them
+# - How to configure runner labels
+# - Comparison with GitHub-hosted runners
+#
+# ⚠️ NOTE: This workflow will FAIL unless you
+# configure a self-hosted runner. It's meant
+# for demonstration/discussion purposes.
+#
+# 🎯 STUDENT EXERCISE:
+# 1. Show Settings → Runners in GitHub
+# 2. Discuss when self-hosted makes sense
+# 3. Walk through runner setup steps
+# ============================================
+
+name: 08 - Self-Hosted Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner_type:
+        description: 'Which runner to use?'
+        type: choice
+        options:
+          - github-hosted
+          - self-hosted
+        default: 'github-hosted'
+
+jobs:
+  # This job explains self-hosted runners
+  explain-runners:
+    name: 📚 Runner Concepts
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Explain runner types
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║         🖥️ GITHUB ACTIONS RUNNERS        ║"
+          echo "╚══════════════════════════════════════════╝"
+          echo ""
+          echo "┌────────────────────────────────────────┐"
+          echo "│ 🌐 GITHUB-HOSTED RUNNERS               │"
+          echo "├────────────────────────────────────────┤"
+          echo "│ ✅ No setup required                   │"
+          echo "│ ✅ Fresh environment each run          │"
+          echo "│ ✅ Auto-updated tools                  │"
+          echo "│ ❌ Limited to GitHub's specs           │"
+          echo "│ ❌ Usage limits apply                  │"
+          echo "│ ❌ No access to internal networks      │"
+          echo "└────────────────────────────────────────┘"
+          echo ""
+          echo "┌────────────────────────────────────────┐"
+          echo "│ 🏠 SELF-HOSTED RUNNERS                 │"
+          echo "├────────────────────────────────────────┤"
+          echo "│ ✅ Custom hardware (GPU, more RAM)     │"
+          echo "│ ✅ Pre-installed software              │"
+          echo "│ ✅ Access to internal networks         │"
+          echo "│ ✅ No usage limits                     │"
+          echo "│ ❌ You manage security                 │"
+          echo "│ ❌ You manage updates                  │"
+          echo "│ ❌ Setup and maintenance required      │"
+          echo "└────────────────────────────────────────┘"
+
+  # This job runs on GitHub-hosted
+  github-hosted-demo:
+    name: 🌐 GitHub-Hosted Runner
+    runs-on: ubuntu-latest
+    if: ${{ inputs.runner_type == 'github-hosted' }}
+    
+    steps:
+      - name: Show runner info
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║     🌐 GITHUB-HOSTED RUNNER INFO         ║"
+          echo "╚══════════════════════════════════════════╝"
+          echo ""
+          echo "🖥️ Hostname: $(hostname)"
+          echo "🐧 OS: $(uname -a)"
+          echo "💾 Memory: $(free -h | grep Mem | awk '{print $2}')"
+          echo "💿 Disk: $(df -h / | tail -1 | awk '{print $2}')"
+          echo "🔧 CPUs: $(nproc)"
+          echo ""
+          echo "📍 Runner Labels: ubuntu-latest"
+          echo "🏃 Runner Name: GitHub-hosted"
+
+  # This job would run on self-hosted (will fail without runner)
+  self-hosted-demo:
+    name: 🏠 Self-Hosted Runner
+    runs-on: self-hosted
+    if: ${{ inputs.runner_type == 'self-hosted' }}
+    
+    steps:
+      - name: Show runner info
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║      🏠 SELF-HOSTED RUNNER INFO          ║"
+          echo "╚══════════════════════════════════════════╝"
+          echo ""
+          echo "🖥️ Hostname: $(hostname)"
+          echo "🐧 OS: $(uname -a)"
+          echo "💾 Memory: $(free -h 2>/dev/null | grep Mem | awk '{print $2}' || echo 'N/A')"
+          echo "💿 Disk: $(df -h / | tail -1 | awk '{print $2}')"
+          echo ""
+          echo "🎉 Running on YOUR infrastructure!"
+
+  # Setup instructions
+  setup-guide:
+    name: 📖 Setup Guide
+    runs-on: ubuntu-latest
+    needs: explain-runners
+    
+    steps:
+      - name: Show setup steps
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║   🛠️ SELF-HOSTED RUNNER SETUP GUIDE      ║"
+          echo "╚══════════════════════════════════════════╝"
+          echo ""
+          echo "1️⃣  Go to: Settings → Actions → Runners"
+          echo ""
+          echo "2️⃣  Click 'New self-hosted runner'"
+          echo ""
+          echo "3️⃣  Choose your OS (Linux/Windows/macOS)"
+          echo ""
+          echo "4️⃣  Follow the download & configure steps:"
+          echo "    $ mkdir actions-runner && cd actions-runner"
+          echo "    $ curl -o actions-runner-linux.tar.gz -L <url>"
+          echo "    $ tar xzf ./actions-runner-linux.tar.gz"
+          echo "    $ ./config.sh --url <repo-url> --token <token>"
+          echo ""
+          echo "5️⃣  Start the runner:"
+          echo "    $ ./run.sh"
+          echo ""
+          echo "6️⃣  Use in workflow:"
+          echo "    runs-on: self-hosted"
+          echo ""
+          echo "📚 Docs: https://docs.github.com/en/actions/hosting-your-own-runners"

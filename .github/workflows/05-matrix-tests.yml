@@ -1,0 +1,97 @@
+# ============================================
+# WORKFLOW 5: Matrix Testing
+# ============================================
+# 📚 TEACHING OBJECTIVE: Matrix strategy
+#
+# This workflow demonstrates:
+# - matrix strategy for multiple configurations
+# - Testing across Node.js versions (18, 20, 22)
+# - Testing across operating systems
+# - fail-fast behavior
+#
+# 🎯 STUDENT EXERCISE:
+# 1. Push to main and watch 6 jobs spin up
+# 2. Observe the matrix in the Actions UI
+# 3. Quiz: "What if Node 20 fails?"
+# 4. Modify to add more Node versions
+# ============================================
+
+name: 05 - Matrix Testing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/05-matrix-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  test-matrix:
+    name: Test on Node ${{ matrix.node-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      # If one fails, cancel all other running jobs
+      fail-fast: true
+      
+      matrix:
+        # Test on these Node.js versions
+        node-version: [18, 20, 22]
+        # Test on these operating systems
+        os: [ubuntu-latest, macos-latest]
+        
+        # You can exclude specific combinations:
+        # exclude:
+        #   - node-version: 18
+        #     os: macos-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      
+      - name: Display environment
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║           🧪 MATRIX TEST RUN             ║"
+          echo "╠══════════════════════════════════════════╣"
+          echo "║ Node.js: $(node --version)"
+          echo "║ OS: ${{ matrix.os }}"
+          echo "║ npm: $(npm --version)"
+          echo "╚══════════════════════════════════════════╝"
+      
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+      
+      - name: Run tests
+        working-directory: backend
+        run: npm test
+      
+      - name: Report success
+        run: |
+          echo "✅ Tests passed on Node ${{ matrix.node-version }} / ${{ matrix.os }}"
+
+  summary:
+    name: 📊 Matrix Summary
+    runs-on: ubuntu-latest
+    needs: test-matrix
+    
+    steps:
+      - name: All tests passed
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║     🎉 ALL MATRIX TESTS PASSED!          ║"
+          echo "╠══════════════════════════════════════════╣"
+          echo "║ ✅ Node 18 on Ubuntu                     ║"
+          echo "║ ✅ Node 18 on macOS                      ║"
+          echo "║ ✅ Node 20 on Ubuntu                     ║"
+          echo "║ ✅ Node 20 on macOS                      ║"
+          echo "║ ✅ Node 22 on Ubuntu                     ║"
+          echo "║ ✅ Node 22 on macOS                      ║"
+          echo "╚══════════════════════════════════════════╝"

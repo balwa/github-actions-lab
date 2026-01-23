@@ -1,0 +1,48 @@
+# ============================================
+# WORKFLOW 1: Hello Actions
+# ============================================
+# 📚 TEACHING OBJECTIVE: Basic YAML structure
+# 
+# This is your first GitHub Actions workflow! It demonstrates:
+# - name: Human-readable workflow name
+# - on: What triggers the workflow (push event)
+# - jobs: Groups of steps that run together
+# - steps: Individual commands to execute
+# - run: Shell commands to execute
+#
+# 🎯 STUDENT EXERCISE:
+# 1. Push any file to the repo
+# 2. Go to Actions tab and watch it run
+# 3. Change the echo message and push again
+# ============================================
+
+name: 01 - Hello Actions
+
+# Trigger: Run on every push to any branch
+on:
+  push:
+    branches: ['*']
+
+jobs:
+  greet:
+    # The runner is the machine that executes the job
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Step 1: Print a greeting
+      - name: Say Hello
+        run: echo "👋 Hello GitHub Actions!"
+      
+      # Step 2: Print useful information
+      - name: Show Context Info
+        run: |
+          echo "🔹 Repository: ${{ github.repository }}"
+          echo "🔹 Branch: ${{ github.ref_name }}"
+          echo "🔹 Commit: ${{ github.sha }}"
+          echo "🔹 Actor: ${{ github.actor }}"
+          echo "🔹 Event: ${{ github.event_name }}"
+      
+      # Step 3: Show the current date/time
+      - name: Show Timestamp
+        run: |
+          echo "⏰ Workflow started at: $(date)"
