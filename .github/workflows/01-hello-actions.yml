@@ -39,7 +39,7 @@ jobs:
       # Step 2: Print useful information
       - name: Show Context Info
         run: |
-          echo "🔹 Repository: ${{ github.repository }}"
+          echo "🔹 Repository: $github.repository"
           echo "🔹 Branch: ${{ github.ref_name }}"
           echo "🔹 Commit: ${{ github.sha }}"
           echo "🔹 Actor: ${{ github.actor }}"
