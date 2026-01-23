@@ -4,6 +4,8 @@ const cors = require('cors');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+const unusedVariable = "I'm never used";
+
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -18,8 +20,8 @@ let nextId = 4;
 
 // Health check endpoint (used by workflows)
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'healthy', 
+  res.json({
+    status: 'healthy',
     timestamp: new Date().toISOString(),
     version: process.env.APP_VERSION || '1.0.0'
   });
