@@ -5,6 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 const unusedVariable = "I'm never used";
+const x = 5
 
 // Middleware
 app.use(cors());
