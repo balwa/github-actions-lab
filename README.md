@@ -1,6 +1,6 @@
 # 🚀 TaskFlow - GitHub Actions Lab Demo
 
-A full-stack task management app with **8 distinct GitHub workflows** designed to teach GitHub Actions concepts through hands-on exercises.
+A full-stack task management app with **8 distinct GitHub workflows** designed to teach GitHub Actions concepts through hands-on exercises. change
 
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-8_Workflows-2088FF?logo=github-actions)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
