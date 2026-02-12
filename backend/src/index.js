@@ -16,7 +16,7 @@ let tasks = [
 ];
 let nextId = 4;
 
-// Health check endpoint (used by workflows)
+// Health check endpoint (used by workflows to verify)
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'healthy', 
